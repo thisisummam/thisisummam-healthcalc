@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>thisisummam</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.classList.add('light');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-name">thisisummam</h1>
+        <p class="brand-sub">HealthCalc - Kalkulator Kesehatan</p>
+      </div>
+
+      <div class="controls">
+        <span class="convert-label">Gender</span>
+        <div class="format-switch" role="group" aria-label="Pilih jenis kelamin">
+          <button
+            type="button"
+            class="format-btn is-active"
+            data-gender="male"
+            aria-pressed="true"
+          >
+            Laki-laki
+          </button>
+          <button
+            type="button"
+            class="format-btn"
+            data-gender="female"
+            aria-pressed="false"
+          >
+            Perempuan
+          </button>
+        </div>
+
+        <div class="theme-switch" role="group" aria-label="Mode tampilan">
+          <button
+            type="button"
+            id="themeLightBtn"
+            class="theme-btn"
+            title="Mode Terang"
+            aria-label="Aktifkan mode terang"
+            aria-pressed="false"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="themeDarkBtn"
+            class="theme-btn is-active"
+            title="Mode Gelap"
+            aria-label="Aktifkan mode gelap"
+            aria-pressed="true"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <form id="healthForm" class="stage-wrap" novalidate>
+      <input type="hidden" id="gender" value="male">
+
+      <section class="stage">
+        <div class="panel">
+          <div class="dropzone input-zone">
+            <div class="input-head">
+              <div class="file-glyph" aria-hidden="true">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                </svg>
+                <span class="plus-badge">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"></path>
+                  </svg>
+                </span>
+              </div>
+              <p class="drop-title">Masukkan Data Tubuh</p>
+              <p class="file-meta">Hitung BMI &amp; BMR (Mifflin-St Jeor) secara instan</p>
+            </div>
+
+            <div class="fields">
+              <div class="field">
+                <label for="age">Usia (Tahun)</label>
+                <input type="number" id="age" min="1" max="120" required placeholder="Contoh: 20" inputmode="numeric">
+              </div>
+
+              <div class="fields-row">
+                <div class="field">
+                  <label for="weight">Berat (kg)</label>
+                  <input type="number" id="weight" min="1" max="500" step="0.1" required placeholder="Contoh: 65" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="height">Tinggi (cm)</label>
+                  <input type="number" id="height" min="1" max="300" step="0.1" required placeholder="Contoh: 170" inputmode="decimal">
+                </div>
+              </div>
+            </div>
+
+            <p id="formError" class="output-caption is-error hidden" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="outputEmpty" class="output">
+            <h2 class="output-title">Hasil Kalkulasi</h2>
+            <div class="output-marks" aria-hidden="true">
+              <div class="format-mark">BMI</div>
+              <div class="format-mark">BMR</div>
+            </div>
+            <p class="output-caption">Isi data di sebelah kiri lalu tekan Hitung Sekarang</p>
+          </div>
+
+          <div id="resultCard" class="output result-view hidden" aria-live="polite">
+            <span id="statusBadge" class="status-badge">Ideal</span>
+            <h2 id="statusText" class="output-title">Hasil Kalkulasi</h2>
+
+            <div class="output-marks result-marks">
+              <div class="format-mark metric-box">
+                <span class="metric-label">BMI</span>
+                <strong id="bmiValue" class="metric-value">0.0</strong>
+                <small class="metric-unit">kg/m²</small>
+              </div>
+              <div class="format-mark metric-box">
+                <span class="metric-label">BMR</span>
+                <strong id="bmrValue" class="metric-value">0</strong>
+                <small class="metric-unit">Kkal / hari</small>
+              </div>
+            </div>
+
+            <div class="bmi-scale" aria-hidden="true">
+              <div class="bmi-track">
+                <div id="bmiPointer" class="bmi-pointer" style="left: 50%;"></div>
+              </div>
+              <div class="bmi-ticks">
+                <span>&lt;18.5</span>
+                <span>18.5–24.9</span>
+                <span>25–29.9</span>
+                <span>30+</span>
+              </div>
+            </div>
+
+            <p id="feedbackText" class="output-caption feedback"></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" id="calcBtn" class="action action-convert">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+          </svg>
+          <span>Hitung Sekarang</span>
+        </button>
+
+        <button type="button" id="resetBtn" class="action action-download" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Reset Data</span>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
