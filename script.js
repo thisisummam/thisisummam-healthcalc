@@ -35,7 +35,9 @@
   let activeGlow = null;
   let activeFallbackWave = null;
   const WAVE_DURATION = 880;
-  const WAVE_FEATHER = 240;
+  const WAVE_FEATHER = 260;
+  const GLOW_BASE_SIZE = 240;
+  const FALLBACK_BASE_SIZE = 200;
 
   function setThemeState(mode) {
     const isLight = mode === 'light';
@@ -80,17 +82,19 @@
   function playGlowPulse(x, y, maxRadius, mode) {
     const glow = document.createElement('div');
     glow.className = 'theme-wave-glow ' + (mode === 'light' ? 'is-to-light' : 'is-to-dark');
-    glow.style.setProperty('--vt-x', x + 'px');
-    glow.style.setProperty('--vt-y', y + 'px');
-    glow.style.transformOrigin = x + 'px ' + y + 'px';
+    glow.style.left = x + 'px';
+    glow.style.top = y + 'px';
     document.body.appendChild(glow);
     activeGlow = glow;
 
+    // Skala lingkaran murni agar tepi gradien 70% menyapu penuh ke sudut terjauh tanpa memotong kotak
+    const targetScale = (maxRadius * 2.15) / (GLOW_BASE_SIZE * 0.7);
     const anim = glow.animate(
       [
-        { opacity: 0.9, transform: 'scale(0.08)' },
-        { opacity: 0.42, transform: 'scale(1.15)', offset: 0.52 },
-        { opacity: 0, transform: 'scale(1.9)' }
+        { opacity: 0, transform: 'translate(-50%, -50%) scale(0.18)' },
+        { opacity: 0.78, transform: 'translate(-50%, -50%) scale(' + (targetScale * 0.16) + ')', offset: 0.16 },
+        { opacity: 0.36, transform: 'translate(-50%, -50%) scale(' + (targetScale * 0.62) + ')', offset: 0.56 },
+        { opacity: 0, transform: 'translate(-50%, -50%) scale(' + targetScale + ')' }
       ],
       {
         duration: WAVE_DURATION,
@@ -153,7 +157,11 @@
       });
       activeTransition = transition;
 
-      playGlowPulse(origin.x, origin.y, maxRadius, mode);
+      transition.ready.then(function () {
+        if (activeTransition === transition) {
+          playGlowPulse(origin.x, origin.y, maxRadius, mode);
+        }
+      }).catch(function () {});
 
       transition.finished.finally(function () {
         if (activeTransition === transition) {
@@ -172,7 +180,7 @@
     document.body.appendChild(wave);
     activeFallbackWave = wave;
 
-    const targetScale = (endRadius * 2.2) / 24;
+    const targetScale = (endRadius * 2.25) / (FALLBACK_BASE_SIZE * 0.7);
     const expandAnim = wave.animate(
       [
         { transform: 'translate(-50%, -50%) scale(0)', opacity: 0.95 },
